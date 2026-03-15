@@ -1,0 +1,39 @@
+dataSources:
+  sharedwallet1:
+    # Add this line
+    dataSourceClassName: com.zaxxer.hikari.HikariDataSource
+    driverClassName: com.mysql.cj.jdbc.Driver
+    jdbcUrl: jdbc:mysql://localhost:3306/sharedwallet1?serverTimezone=UTC&useSSL=false
+    username: root
+    password: Roshan2305
+
+  sharedwallet2:
+    # Add this line here too
+    dataSourceClassName: com.zaxxer.hikari.HikariDataSource
+    driverClassName: com.mysql.cj.jdbc.Driver
+    jdbcUrl: jdbc:mysql://localhost:3306/sharedwallet2?serverTimezone=UTC&useSSL=false
+    username: root
+    password: Roshan2305
+
+rules:
+- !SHARDING
+  tables:
+    "users":
+      actualDataNodes: sharedwallet${1..2}.users
+      databaseStrategy:
+        standard:
+          shardingColumn: id
+          shardingAlgorithmName: db-inline
+      keyGenerateStrategy:
+        column: id
+        keyGeneratorName: snowflake
+
+  shardingAlgorithms:
+    db-inline:
+      type: INLINE
+      props:
+        algorithm-expression: sharedwallet${id % 2 + 1}
+
+  keyGenerators:
+    snowflake:
+      type: SNOWFLAKE
